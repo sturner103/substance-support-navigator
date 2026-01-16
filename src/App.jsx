@@ -174,7 +174,7 @@ const questions = [
   // SECTION 4: Readiness & Context
   { 
     id: 14, 
-    text: "How motivated is there to make a change right now?",
+    text: "Is there motivation to make a change right now?", 
     subtext: "It's okay if motivation is low or mixed - that's useful information too.",
     section: 'Readiness'
   },
