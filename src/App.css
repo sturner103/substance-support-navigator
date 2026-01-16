@@ -423,7 +423,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxyge
 .limitation-item li::before { content: "×"; position: absolute; left: 0; color: var(--error); font-weight: bold; }
 .methodology-header { text-align: center; margin-bottom: 1.5rem; }
 .methodology-header h2 { margin-bottom: 0; }
-.limitations-details { display: grid; gap: 1.5rem; }
+.limitations-details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+@media (max-width: 900px) { .limitations-details { grid-template-columns: 1fr; } }
 .limitations-detail-card { background: var(--surface); padding: 1.5rem; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
 .limitations-detail-card.medical-warning { background: #fff8f0; border-left: 4px solid #e07b39; }
 .limitations-detail-card h3 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--text); }

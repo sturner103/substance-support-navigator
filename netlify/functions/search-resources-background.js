@@ -131,6 +131,13 @@ Find real, specific resources including:
 
 For practitioners, I want SPECIFIC NAMES like "Jane Doe, LCSW, CASAC" - not generic references to directories.
 
+IMPORTANT: For each resource, write DETAILED descriptions (3-5 sentences minimum). Include:
+- What specific services they offer
+- Their treatment approach or philosophy
+- Any specializations (specific substances, populations, co-occurring disorders)
+- What makes them unique or notable
+- Practical details like insurance, sliding scale, telehealth
+
 Return your findings as JSON in this exact format:
 {
   "introduction": "Brief supportive intro about what you found for this location",
@@ -141,10 +148,10 @@ Return your findings as JSON in this exact format:
         {
           "name": "Resource Name",
           "type": "Treatment Center|Therapist|Counselor|Support Group|MAT Provider|Detox|Harm Reduction",
-          "description": "What they offer, specialties, approach",
+          "description": "DETAILED description (3-5 sentences) covering services, approach, specializations, and what makes them notable",
           "url": "https://...",
           "phone": "phone number if available",
-          "notes": "Sliding scale available, accepts Medicaid, telehealth offered, etc."
+          "notes": "Insurance accepted, sliding scale available, telehealth offered, specific certifications, etc."
         }
       ]
     }

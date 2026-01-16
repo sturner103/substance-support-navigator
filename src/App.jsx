@@ -968,17 +968,6 @@ function HowItWorksPage({ onStartAssessment }) {
                 <li>Seek emergency care if you're in crisis</li>
               </ul>
             </div>
-
-            <div className="limitations-detail-card medical-warning">
-              <h3>⚠️ Important: Withdrawal Safety</h3>
-              <p>Withdrawal from alcohol, benzodiazepines, and some other substances can be medically dangerous.</p>
-              <ul>
-                <li>If you've been using these substances heavily, <strong>do not stop suddenly</strong></li>
-                <li>Consult with a medical professional before stopping</li>
-                <li>Medical detox programs provide safe, supervised withdrawal</li>
-                <li>Withdrawal symptoms can include seizures and can be life-threatening</li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>
@@ -1004,19 +993,6 @@ function ResourcesPage() {
               <p>Free crisis support in your country</p>
             </div>
             <span className="findahelpline-arrow">→</span>
-          </a>
-          
-          <a href="https://www.samhsa.gov/find-help/national-helpline" target="_blank" rel="noopener noreferrer" className="insights-button-large">
-            <div className="insights-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="28" height="28">
-                <path d="M3 12h18M12 3v18M7.5 7.5l9 9M16.5 7.5l-9 9" />
-              </svg>
-            </div>
-            <div className="insights-content">
-              <h3>SAMHSA National Helpline</h3>
-              <p>1-800-662-4357 (US)</p>
-            </div>
-            <span className="insights-arrow">→</span>
           </a>
         </div>
         
@@ -1252,13 +1228,24 @@ function ResourceDetailModal({ resource, stageName, location, isOpen, onClose })
     return lines.map((line, idx) => {
       const trimmed = line.trim();
       if (!trimmed) return null;
+      // Handle ## **Header** format
+      if (trimmed.startsWith('## **') && trimmed.endsWith('**')) {
+        return <h3 key={idx}>{trimmed.replace(/^## \*\*/, '').replace(/\*\*$/, '')}</h3>;
+      }
+      // Handle ## Header format
+      if (trimmed.startsWith('## ')) {
+        return <h3 key={idx}>{trimmed.replace(/^## /, '').replace(/\*\*/g, '')}</h3>;
+      }
+      // Handle **Header** format (bold line)
       if (trimmed.startsWith('**') && trimmed.endsWith('**')) {
         return <h3 key={idx}>{trimmed.replace(/\*\*/g, '')}</h3>;
       }
+      // Handle bullet points
       if (trimmed.startsWith('- ')) {
-        return <li key={idx}>{trimmed.substring(2)}</li>;
+        return <li key={idx}>{trimmed.substring(2).replace(/\*\*/g, '')}</li>;
       }
-      return <p key={idx}>{trimmed}</p>;
+      // Regular paragraph - strip any remaining markdown bold
+      return <p key={idx}>{trimmed.replace(/\*\*/g, '')}</p>;
     });
   };
 
