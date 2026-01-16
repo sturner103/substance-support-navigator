@@ -225,6 +225,22 @@ const questions = [
     subtext: "Please answer honestly—this helps us connect you with the right support.",
     safetyGate: true,
     section: 'Safety'
+  },
+  
+  // SECTION 6: Search Setup
+  { 
+    id: 22, 
+    text: "What type of support is preferred?",
+    subtext: "We can search for in-person services, remote/telehealth options, or both.",
+    type: 'search-preference',
+    section: 'Search'
+  },
+  { 
+    id: 23, 
+    text: "Where should we search for resources?",
+    subtext: "Enter a city, region, or country. This can be different from your current location if searching for someone else.",
+    type: 'location',
+    section: 'Search'
   }
 ];
 
@@ -248,6 +264,12 @@ const withdrawalRiskOptions = [
   { value: 1, label: 'Occasional use of these substances' },
   { value: 2, label: 'Regular use - a few times per week' },
   { value: 3, label: 'Daily or near-daily use of these substances' }
+];
+
+const searchPreferenceOptions = [
+  { value: 'both', label: 'Both in-person and remote options' },
+  { value: 'local', label: 'In-person services only' },
+  { value: 'remote', label: 'Remote/telehealth only' }
 ];
 
 const scaleOptions = [
@@ -559,15 +581,15 @@ function ContextNav({ context, data }) {
       <div className="context-nav">
         <div className="context-nav-container">
           <div className="context-breadcrumb">
-            <span className="context-label">Find Resources</span>
+            <span className="context-label">Finding Resources</span>
             <span className="context-separator">→</span>
-            <span className="context-current">{data.location || 'Enter location'}</span>
+            <span className="context-current">{data.location || 'Searching...'}</span>
           </div>
-          <button onClick={data.onBack} className="context-back">
+          <button onClick={data.onExit} className="context-exit">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
-              <path d="M19 12H5M12 19l-7-7 7-7"/>
+              <path d="M6 18L18 6M6 6l12 12"/>
             </svg>
-            Back to Results
+            Exit
           </button>
         </div>
       </div>
@@ -794,7 +816,7 @@ function LandingPage({ onStartAssessment, onNavigate }) {
           <div className="process-cards">
             <div className="process-card">
               <div className="process-icon">📝</div>
-              <h4>Answer 21 questions</h4>
+              <h4>Answer 23 questions</h4>
               <p>About patterns and impact. Takes about 7 minutes.</p>
             </div>
             <div className="process-card">
@@ -890,7 +912,7 @@ function HowItWorksPage({ onStartAssessment }) {
               <div className="hiw-step-icon">📝</div>
               <div className="hiw-step-content">
                 <h4>Take the Assessment</h4>
-                <p>Answer 21 questions about patterns, impact, and readiness. Takes about 7 minutes.</p>
+                <p>Answer 23 questions about patterns, impact, and readiness. Takes about 7 minutes.</p>
               </div>
             </div>
             <div className="hiw-step-arrow">→</div>
@@ -1459,7 +1481,7 @@ function App() {
     setSearchStage(stage);
     setShowUrgentCrisis(false); setShowSoftCrisis(false); setShowMedicalWarning(false); setShowResults(true); setSearchResults(null);
     setSearchJobId(null); setSearchStatus(null); setAnswers({});
-    setInAssessment(true); setResultsView('results'); window.scrollTo(0, 0);
+    setInAssessment(true); setResultsView('search'); window.scrollTo(0, 0); // Go directly to search form
   };
 
   const exitAssessment = () => { 
@@ -1520,7 +1542,7 @@ function App() {
   const getContext = () => {
     if (inAssessment && !showResults) return { type: 'assessment', data: { currentQuestion, totalQuestions: questions.length, onExit: exitAssessment } };
     if (showResults && resultsView === 'results') { const stage = searchStage !== null ? searchStage : getStage(answers); return { type: 'results', data: { stageName: stageContent[stage].name, view: resultsView, setView: setResultsView } }; }
-    if (showResults && resultsView === 'search') return { type: 'search', data: { location, onBack: () => setResultsView('results') } };
+    if (showResults && resultsView === 'search') return { type: 'search', data: { location, onExit: exitAssessment } };
     if (!inAssessment && currentPage !== 'home') { const titles = { 'stages': 'Levels of Care', 'how-it-works': 'How This Works', 'limitations': 'Our Limitations', 'resources': 'Other Resources', 'contact': 'Contact Us' }; return { type: 'page', data: { title: titles[currentPage] || '' } }; }
     return null;
   };
@@ -1559,7 +1581,7 @@ function App() {
       return (
         <div className="app-wrapper">
           <TopNav currentPage={currentPage} onNavigate={navigate} onStartAssessment={startAssessment} inAssessment={inAssessment} />
-          <ContextNav context="search" data={{ location, onBack: () => { setResultsView('results'); setSearchJobId(null); setSearchStatus(null); } }} />
+          <ContextNav context="search" data={{ location, onExit: exitAssessment }} />
           <main className="main-content"><div className="search-page"><SearchLoading elapsedTime={elapsedTime} status={searchStatus} /></div></main>
         </div>
       );
@@ -1570,7 +1592,7 @@ function App() {
       return (
         <div className="app-wrapper">
           <TopNav currentPage={currentPage} onNavigate={navigate} onStartAssessment={startAssessment} inAssessment={inAssessment} />
-          <ContextNav context="search" data={{ location, onBack: () => setResultsView('results') }} />
+          <ContextNav context="search" data={{ location, onExit: exitAssessment }} />
           <main className="main-content">
             {showUrgentCrisis && (
               <div className="crisis-banner" style={{maxWidth: '1200px', margin: '0 auto 1.5rem', padding: '0 1.5rem'}}>
@@ -1674,6 +1696,34 @@ function App() {
                   </div>
                 </div>
               ))}
+              
+              {/* Stage info section - moved from results summary */}
+              <div className="results-stage-info">
+                <div className="stage-info-header">
+                  <h2>About Your Results: {stageContent[selectedStage].name}</h2>
+                  <p className="stage-positioning">{stageContent[selectedStage].positioning}</p>
+                </div>
+                <div className="stage-info-details">
+                  <div className="stage-info-card">
+                    <h3>What often helps at this level</h3>
+                    <ul>
+                      {stageContent[selectedStage].helps.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="stage-info-card">
+                    <h3>What to watch for</h3>
+                    <ul>
+                      {stageContent[selectedStage].monitor.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                <p className="stage-disclaimer">This is not a diagnosis. Only a healthcare professional can assess your specific situation.</p>
+              </div>
+              
               <div className="diy-search-section"><h2>Want to search yourself?</h2><p>Try these search terms for more options:</p><button className="secondary-button" onClick={() => setSearchPromptsOpen(true)}>View Search Prompts</button></div>
               <div className="resource-results-footer">
                 <div className="results-caveat"><p>These are options to explore, not recommendations. Please verify before contacting any provider.</p></div>
@@ -1709,7 +1759,7 @@ function App() {
     return (
       <div className="app-wrapper">
         <TopNav currentPage={currentPage} onNavigate={navigate} onStartAssessment={startAssessment} inAssessment={inAssessment} />
-        <ContextNav context="search" data={{ location, onBack: () => setResultsView('results') }} />
+        <ContextNav context="search" data={{ location, onExit: exitAssessment }} />
         <main className="main-content">
           <div className="search-page">
             <div className="search-form-container">
@@ -1804,7 +1854,14 @@ function App() {
   }
 
   // Assessment - All questions on one page
-  const answeredCount = Object.keys(answers).length;
+  // Count answers, but for location question check if it's a non-empty string
+  const answeredCount = questions.filter(q => {
+    const answer = answers[q.id];
+    if (q.type === 'location') {
+      return answer && answer.trim() !== '';
+    }
+    return answer !== undefined;
+  }).length;
   const allAnswered = answeredCount === questions.length;
   
   const handleSingleAnswer = (questionId, value) => {
@@ -1836,12 +1893,64 @@ function App() {
     }
   };
   
-  const handleSubmitAssessment = () => {
+  const handleSubmitAssessment = async () => {
     if (!allAnswered) return;
+    
+    // Get stage and location from answers
     const stage = getStage(answers);
+    const locationValue = answers[23]; // Question 23 is location
+    const searchPref = answers[22] || 'both'; // Question 22 is search preference
+    
     setSearchStage(stage);
     setHighlightStage(stage);
+    setLocation(locationValue);
+    setSearchPreference(searchPref);
     setShowResults(true);
+    setResultsView('search'); // Skip the results summary, go straight to search
+    
+    // Start the search immediately
+    const stageInfo = stageContent[stage];
+    const jobId = generateJobId();
+    
+    // Build search context from answers
+    const seekingFor = answers[1] || 'self';
+    const substance = answers[2] || 'general';
+    const approach = answers[17] || 'open';
+    
+    setSearchJobId(jobId);
+    setSearchStatus('pending');
+    setSearchError(null);
+    setSearchResults(null);
+    setSearchStartTime(Date.now());
+    setElapsedTime(0);
+
+    try {
+      const response = await fetch('/.netlify/functions/search-resources-background', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jobId,
+          stage,
+          stageName: stageInfo.name,
+          stageHelps: stageInfo.helps,
+          location: locationValue.trim(),
+          preference: searchPref,
+          seekingFor,
+          substance,
+          approach
+        })
+      });
+
+      if (response.status !== 202 && !response.ok) {
+        throw new Error('Failed to start search');
+      }
+      
+      // Polling will take over from here via useEffect
+    } catch (err) {
+      setSearchStatus('error');
+      setSearchError(err.message || 'Failed to start search');
+    }
+    
     window.scrollTo(0, 0);
   };
 
@@ -1852,6 +1961,8 @@ function App() {
     if (q.type === 'duration') return durationOptions;
     if (q.type === 'approach') return approachOptions;
     if (q.type === 'withdrawal-risk') return withdrawalRiskOptions;
+    if (q.type === 'search-preference') return searchPreferenceOptions;
+    if (q.type === 'location') return []; // handled separately as text input
     return scaleOptions;
   };
 
@@ -1878,24 +1989,36 @@ function App() {
           
           <div className="questions-list">
             {questions.map((q, idx) => (
-              <div key={q.id} className={`question-row ${answers[q.id] !== undefined ? 'answered' : ''}`}>
+              <div key={q.id} className={`question-row ${answers[q.id] !== undefined && answers[q.id] !== '' ? 'answered' : ''}`}>
                 <div className="question-number">{idx + 1}</div>
                 <div className="question-content">
                   <div className="question-header">
                     <p className="question-text-inline">{q.text}</p>
                   </div>
                   {q.subtext && <p className="question-subtext-inline">{q.subtext}</p>}
-                  <div className="answer-options-text">
-                    {getOptionsForQuestion(q).map((option) => (
-                      <button 
-                        key={option.value} 
-                        className={`answer-option-text ${answers[q.id] === option.value ? 'selected' : ''}`}
-                        onClick={() => handleSingleAnswer(q.id, option.value)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
+                  {q.type === 'location' ? (
+                    <div className="answer-location-input">
+                      <input
+                        type="text"
+                        placeholder="e.g., San Francisco, CA or London, UK"
+                        value={answers[q.id] || ''}
+                        onChange={(e) => handleSingleAnswer(q.id, e.target.value)}
+                        className="location-input-field"
+                      />
+                    </div>
+                  ) : (
+                    <div className="answer-options-text">
+                      {getOptionsForQuestion(q).map((option) => (
+                        <button 
+                          key={option.value} 
+                          className={`answer-option-text ${answers[q.id] === option.value ? 'selected' : ''}`}
+                          onClick={() => handleSingleAnswer(q.id, option.value)}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <button 
                     className="question-help-icon" 
                     onClick={() => { setHelpQuestionIndex(idx); setHelpOpen(true); }}
@@ -1914,7 +2037,7 @@ function App() {
               onClick={handleSubmitAssessment}
               disabled={!allAnswered}
             >
-              {allAnswered ? 'See My Results →' : `Answer all questions (${answeredCount}/${questions.length})`}
+              {allAnswered ? 'Find Resources →' : `Answer all questions (${answeredCount}/${questions.length})`}
             </button>
             <p className="assessment-note">Your answers are private and never stored.</p>
           </div>
