@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react';
 
+// Helper function to strip citation tags from API responses
+function stripCitations(text) {
+  if (!text || typeof text !== 'string') return text;
+  return text
+    .replace(/<\/?cite[^>]*>/gi, '')
+    .replace(/<\/?antml:cite[^>]*>/gi, '');
+}
+
 // ============================================
 // DATA & CONFIGURATION
 // ============================================
@@ -1286,13 +1294,13 @@ function ResourceDetailModal({ resource, stageName, location, isOpen, onClose })
               {resource.description && (
                 <div className="detail-section">
                   <h3>Overview</h3>
-                  <p>{resource.description}</p>
+                  <p>{stripCitations(resource.description)}</p>
                 </div>
               )}
               {resource.notes && (
                 <div className="detail-section">
                   <h3>Notes</h3>
-                  <p>{resource.notes}</p>
+                  <p>{stripCitations(resource.notes)}</p>
                 </div>
               )}
             </div>
@@ -1636,20 +1644,20 @@ function App() {
                     <h2>What We Found</h2>
                   </div>
                   <div className="insights-content">
-                    {searchResults.introduction && <p>{searchResults.introduction}</p>}
-                    {searchResults.additionalNotes && <p>{searchResults.additionalNotes}</p>}
+                    {searchResults.introduction && <p>{stripCitations(searchResults.introduction)}</p>}
+                    {searchResults.additionalNotes && <p>{stripCitations(searchResults.additionalNotes)}</p>}
                   </div>
                 </div>
               )}
               {searchResults.categories && searchResults.categories.map((cat, idx) => (
                 <div key={idx} className="resource-category">
-                  <h2>{cat.name}</h2>
+                  <h2>{stripCitations(cat.name)}</h2>
                   <div className="resource-list">
                     {cat.resources && cat.resources.map((r, rIdx) => (
                       <div key={rIdx} className="resource-card">
-                        <div className="resource-card-header"><h3>{r.name}</h3>{r.type && <span className="resource-type">{r.type}</span>}</div>
-                        <p className="resource-description">{r.description}</p>
-                        {r.notes && <p className="resource-notes">{r.notes}</p>}
+                        <div className="resource-card-header"><h3>{stripCitations(r.name)}</h3>{r.type && <span className="resource-type">{r.type}</span>}</div>
+                        <p className="resource-description">{stripCitations(r.description)}</p>
+                        {r.notes && <p className="resource-notes">{stripCitations(r.notes)}</p>}
                         <div className="resource-links">
                           <button 
                             className="resource-detail-button"

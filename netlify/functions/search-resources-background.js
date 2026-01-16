@@ -171,12 +171,41 @@ Search thoroughly and return ONLY the JSON, no other text.`;
       }
     }
 
+    // Helper function to strip citation tags from text
+    function stripCitations(text) {
+      if (typeof text !== 'string') return text;
+      // Remove <cite index="...">...</cite> and ... tags
+      return text
+        .replace(/<\/?cite[^>]*>/gi, '')
+        .replace(/<\/?antml:cite[^>]*>/gi, '');
+    }
+
+    // Recursively clean all string values in an object
+    function cleanResults(obj) {
+      if (typeof obj === 'string') {
+        return stripCitations(obj);
+      }
+      if (Array.isArray(obj)) {
+        return obj.map(item => cleanResults(item));
+      }
+      if (obj && typeof obj === 'object') {
+        const cleaned = {};
+        for (const key in obj) {
+          cleaned[key] = cleanResults(obj[key]);
+        }
+        return cleaned;
+      }
+      return obj;
+    }
+
     // Parse the JSON response
     let results;
     try {
       const jsonMatch = textContent.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         results = JSON.parse(jsonMatch[0]);
+        // Clean citation tags from all text fields
+        results = cleanResults(results);
       } else {
         throw new Error("No JSON found in response");
       }
@@ -189,7 +218,7 @@ Search thoroughly and return ONLY the JSON, no other text.`;
           resources: [{
             name: "Raw Results",
             type: "Information",
-            description: textContent.substring(0, 1000),
+            description: stripCitations(textContent.substring(0, 1000)),
             url: null,
             phone: null
           }]
